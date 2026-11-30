@@ -73,14 +73,17 @@ for p in pages:
     if f != ref_foot:
         err("%s: 页脚与 staff.html 不一致" % p)
 
-# 3) 四件套
+# 3) 卷宗完整性：以主档链接为准，没材料就允许缺页（挂「没有访问权限」）
 slugs = sorted({os.path.basename(p)[6:-5].split("-")[0] for p in glob.glob("staff-*.html")})
 for slug in slugs:
     base = "staff-%s.html" % slug
     have = {k: os.path.exists("staff-%s-%s.html" % (slug, k)) for k in ("oral", "record", "action")}
-    if not have["oral"]:
-        err("%s: 缺口述档案" % base)
     b = open(base, encoding="utf-8").read()
+    oral_linked = bool(re.search(r'href="\./staff-%s-oral\.html"' % re.escape(slug), b))
+    if oral_linked and not have["oral"]:
+        err("%s: 链到口述页但文件不存在" % base)
+    if have["oral"] and not oral_linked:
+        warn("%s: 有口述页但主档未链接" % base)
     # 只认「行动报告」这一行的无权限标注，其它字段的遮蔽属正常设定
     m = re.search(r"<dt>行动报告</dt>\s*<dd>(.*?)</dd>", b, re.S)
     denied = bool(m and "没有访问权限" in m.group(1))
@@ -89,6 +92,8 @@ for slug in slugs:
             err("%s: 缺 %s 页且未标注无权限" % (base, k))
         if have[k] and denied:
             warn("%s: 有 %s 页但行动报告仍标注无权限" % (base, k))
+    if have["action"] and not have["record"]:
+        err("%s: 有行动报告但缺叙述记录" % base)
 
 # 4) 目录卡片
 codes = re.findall(r'dossier-card-code">([^<]+)<', src_staff)

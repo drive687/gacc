@@ -114,6 +114,12 @@ def page_base(d, shell):
     cap = d.get("photo_caption", "问号人型")
     seal_key = d.get("seal_key") or "Seal" + slug[:1].upper() + slug[1:]
 
+    # 没有口述材料时，不出「个人口述档案」链接（与「没有访问权限」的既有做法一致）
+    oral_line = ""
+    if "oral" in d:
+        oral_line = '          <p class="record-link">%s</p>\n' % act_link(
+            "./staff-%s-oral.html" % slug, "个人口述档案")
+
     content = '''    <article class="dossier">
       <div class="dossier-paper">
         <div class="dossier-head">
@@ -133,11 +139,10 @@ def page_base(d, shell):
         <h2 class="dossier-section-title">经历档案</h2>
         <div class="dossier-narrative">
 %s
-          <p class="record-link">%s</p>
-        </div>
+%s        </div>
 
 ''' % (code, name, code, photo, alt, cap, dl(rows, "", 10), paras(d["experience"]),
-       act_link("./staff-%s-oral.html" % slug, "个人口述档案"))
+       oral_line)
 
     content += seal("sealArc" + seal_key)
     if d.get("remarks"):
@@ -160,26 +165,33 @@ def page_base(d, shell):
 def page_oral(d, shell):
     slug, name, code = d["slug"], d["name"], d["code"]
     seal_key = d.get("seal_key") or "Seal" + slug[:1].upper() + slug[1:]
+    o = d.get("oral_meta", {})
+    head_label = o.get("head_label", "个人口述档案")
+    head_class = o.get("head_class", "本人口述 · 原文照录")
+    title_label = o.get("title_label", "个人口述档案")
+    sub = o.get("sub", "%s · 本人自述" % code)
+    section_title = o.get("section_title", "口述记录")
+    method = o.get("method", "本人口述 · 原文照录")
     content = '''    <article class="dossier">
       <div class="dossier-paper">
         <div class="dossier-head">
-          <span>%s · 个人口述档案</span>
-          <span class="dossier-class">本人口述 · 原文照录</span>
+          <span>%s · %s</span>
+          <span class="dossier-class">%s</span>
         </div>
-        <h1 class="dossier-title">个人口述档案 · %s</h1>
-        <p class="dossier-sub">%s · 本人自述</p>
+        <h1 class="dossier-title">%s · %s</h1>
+        <p class="dossier-sub">%s</p>
 
 %s
-''' % (code, name, code, dl([["人员", "%s · %s" % (name, code)],
-                             ["记录方式", "本人口述 · 原文照录"]], "act-fields"))
+''' % (code, head_label, head_class, title_label, name, sub,
+       dl([["人员", "%s · %s" % (name, code)], ["记录方式", method]], "act-fields"))
 
-    content += section("口述记录", d["oral"])
+    content += section(section_title, d["oral"])
     content += "\n" + seal("sealArcOral" + seal_key, "机密 · 授权签发 · CONFIDENTIAL")
     content += '''      </div>
       <a class="dossier-back" href="./staff-%s.html">← 返回 %s 职员档案</a>
     </article>
 ''' % (slug, name)
-    return render_page("个人口述档案 · %s · GACC" % name, content, shell)
+    return render_page("%s · %s · GACC" % (title_label, name), content, shell)
 
 
 def page_record(d, shell):
