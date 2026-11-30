@@ -221,7 +221,7 @@ def page_record(d, shell):
     content += '''      </div>
       <a class="dossier-back" href="./staff-%s%s.html">← 返回 %s %s</a>
     </article>
-''' % (slug, "action" if "action" in d else "", name,
+''' % (slug, "-action" if "action" in d else "", name,
         "行动报告" if "action" in d else "职员档案")
     return render_page("个人行动报告叙述记录 · %s · GACC" % name, content, shell)
 
