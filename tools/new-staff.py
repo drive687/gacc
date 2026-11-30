@@ -147,6 +147,9 @@ def page_base(d, shell):
     content += seal("sealArc" + seal_key)
     if d.get("remarks") or "eval" in d:
         rem = paras(d.get("remarks", []))
+        if "record" in d and d.get("action_report") == "denied":
+            rem += ('\n          <p class="record-link">%s</p>\n'
+                    % act_link("./staff-%s-record.html" % slug, "个人叙述记录"))
         if "eval" in d:
             rem += ('\n          <p class="record-link">%s</p>\n'
                     % act_link("./staff-%s-eval.html" % slug, d["eval"].get("link_label", "附加档案")))
@@ -216,9 +219,10 @@ def page_record(d, shell):
     content += section("叙述记录", d["record"])
     content += "\n" + seal("sealArcRec" + seal_key, "机密 · 授权签发 · CONFIDENTIAL")
     content += '''      </div>
-      <a class="dossier-back" href="./staff-%s-action.html">← 返回 %s 行动报告</a>
+      <a class="dossier-back" href="./staff-%s%s.html">← 返回 %s %s</a>
     </article>
-''' % (slug, name)
+''' % (slug, "action" if "action" in d else "", name,
+        "行动报告" if "action" in d else "职员档案")
     return render_page("个人行动报告叙述记录 · %s · GACC" % name, content, shell)
 
 

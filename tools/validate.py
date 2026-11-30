@@ -91,7 +91,9 @@ for slug in slugs:
         if not have[k] and not denied:
             err("%s: 缺 %s 页且未标注无权限" % (base, k))
         if have[k] and denied:
-            warn("%s: 有 %s 页但行动报告仍标注无权限" % (base, k))
+            linked_ok = ('staff-%s-record.html' % slug) in b if k == "record" else False
+            if not linked_ok:
+                warn("%s: 有 %s 页但行动报告仍标注无权限" % (base, k))
     if have["action"] and not have["record"]:
         err("%s: 有行动报告但缺叙述记录" % base)
 
