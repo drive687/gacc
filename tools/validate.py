@@ -114,7 +114,7 @@ seen = {}
 for p in glob.glob("staff-*.html"):
     s = open(p, encoding="utf-8").read()
     m = re.search(r"GACC-P-(\d+)", s)
-    if m and not p.endswith(("-oral.html", "-record.html", "-action.html")):
+    if m and not p.endswith(("-oral.html", "-record.html", "-action.html", "-eval.html")):
         seen.setdefault(m.group(1), []).append(p)
 for code, ps in seen.items():
     if len(ps) > 1:

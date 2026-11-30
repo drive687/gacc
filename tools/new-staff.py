@@ -145,14 +145,17 @@ def page_base(d, shell):
        oral_line)
 
     content += seal("sealArc" + seal_key)
-    if d.get("remarks"):
+    if d.get("remarks") or "eval" in d:
+        rem = paras(d.get("remarks", []))
+        if "eval" in d:
+            rem += ('\n          <p class="record-link">%s</p>\n'
+                    % act_link("./staff-%s-eval.html" % slug, d["eval"].get("link_label", "附加档案")))
         content += '''
         <h2 class="dossier-section-title">备注</h2>
         <div class="dossier-narrative">
-%s
-        </div>
+%s        </div>
 
-''' % paras(d["remarks"])
+''' % rem
         content += seal("sealFooter" + seal_key, "最高机密 · 授权签发 · CONFIDENTIAL")
 
     content += '''      </div>
@@ -217,6 +220,33 @@ def page_record(d, shell):
     </article>
 ''' % (slug, name)
     return render_page("个人行动报告叙述记录 · %s · GACC" % name, content, shell)
+
+
+def page_eval(d, shell):
+    slug, name = d["slug"], d["name"]
+    e = d["eval"]
+    content = '''    <article class="dossier">
+      <div class="dossier-paper">
+        <div class="dossier-head">
+          <span>%s</span>
+          <span class="dossier-class">%s</span>
+        </div>
+        <h1 class="dossier-title">%s</h1>
+        <p class="dossier-sub">%s</p>
+
+%s
+''' % (e["head_code"], e.get("head_class", "机密 · RESTRICTED"), e["title"],
+        e["sub"], dl(e["fields"], "act-fields"))
+
+    for sec in e["sections"]:
+        content += section(sec["title"], sec["paragraphs"])
+
+    content += "\n" + seal("sealArcEval", e.get("seal_confidential", "机密 · 授权签发 · CONFIDENTIAL"))
+    content += '''      </div>
+      <a class="dossier-back" href="./staff-%s.html">← 返回 %s 职员档案</a>
+    </article>
+''' % (slug, name)
+    return render_page("%s · %s · GACC" % (e["title"], name), content, shell)
 
 
 def page_action(d, shell):
@@ -309,6 +339,7 @@ BUILDERS = {
     "oral": (page_oral, "staff-%s-oral.html"),
     "record": (page_record, "staff-%s-record.html"),
     "action": (page_action, "staff-%s-action.html"),
+    "eval": (page_eval, "staff-%s-eval.html"),
 }
 
 
@@ -331,7 +362,7 @@ def main():
             sys.exit("未知页面类型：%s（可选 base/oral/record/action）" % p)
     # 按需校验：只生成哪几页，就只要求哪几页的数据
     needs = {"base": ("fields", "experience"), "oral": ("oral",),
-             "record": ("record",), "action": ("action",)}
+             "record": ("record",), "action": ("action",), "eval": ("eval",)}
     for p in parts:
         for need in needs[p]:
             if need not in data:
